@@ -1,0 +1,12 @@
+<!DOCTYPE html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><link rel=stylesheet href=css/style.css><title>LabourTrack</title></head><body><div id=nav></div><main>
+<h1>Dashboard</h1><div class=grid id=stats></div>
+<div class=card><h3>📍 Construction Sites</h3><form onsubmit="addSite(event)" class=row><input id=sn placeholder="Site name" required><input id=sl placeholder=Location required><button class=btn>+ Add Site</button></form><div id=sites></div></div>
+</main><script src=js/app.js></script><script>
+shell('dashboard');
+async function load(){const[w,s,a]=await Promise.all([api('wages'),api('sites'),api('attendance?date='+today())]);
+const st=[['👷','Workers',w.length],['📍','Sites',s.length],['✅','Present Today',a.filter(x=>x.status!=='absent').length],['💰','Pending Dues',w.reduce((t,x)=>t+x.due,0),1]];
+$('#stats').innerHTML=st.map(([i,l,v,m],k)=>`<div class=stat style="animation-delay:${k*.1}s"><span>${i}</span><b data-v=${v} data-m=${m||0}>0</b><small>${l}</small></div>`).join('');count();
+$('#sites').innerHTML=s.map(x=>`<div class=pill>📍 <b>${esc(x.name)}</b> — ${esc(x.location)} · ${w.filter(y=>y.siteId===x.id).length} workers</div>`).join('')||'<p class=sub>No sites yet. Add your first site above.</p>'}
+function addSite(e){e.preventDefault();run(async()=>{await api('sites','POST',{name:$('#sn').value,location:$('#sl').value});e.target.reset();toast('Site added ✅');load()})}
+run(load)
+</script></body></html>

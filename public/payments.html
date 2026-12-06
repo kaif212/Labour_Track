@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><link rel=stylesheet href=css/style.css><title>LabourTrack</title></head><body><div id=nav></div><main>
+<h1>Payment Tracking</h1>
+<div class=card><h3>💸 Record Payment</h3><form onsubmit="pay(event)" class=row><select id=w required></select><input id=a type=number min=1 placeholder="Amount ₹" required><input id=d type=date required><button class=btn>Save</button></form><p id=info class=sub></p></div>
+<div class=card><h3>History</h3><div class=tw><table><thead><tr><th>Date</th><th>Worker</th><th>Amount</th></tr></thead><tbody id=rows></tbody></table></div></div>
+</main><script src=js/app.js></script><script>
+shell('payments');$('#d').value=today();let W=[];
+async function load(){W=await api('wages');const p=await api('payments');
+$('#w').innerHTML=W.map(x=>`<option value=${x.id}>${esc(x.name)} (due ${inr(x.due)})</option>`).join('');
+$('#info').textContent='Total pending dues: '+inr(W.reduce((t,x)=>t+x.due,0));
+$('#rows').innerHTML=p.map(x=>`<tr><td>${x.date}</td><td>${esc((W.find(w=>w.id===x.workerId)||{}).name||'-')}</td><td class=okc>${inr(x.amount)}</td></tr>`).join('')||'<tr><td>No payments yet</td></tr>'}
+function pay(e){e.preventDefault();run(async()=>{await api('payments','POST',{workerId:$('#w').value,amount:$('#a').value,date:$('#d').value});$('#a').value='';toast('Payment recorded ✅');load()})}
+run(load)
+</script></body></html>

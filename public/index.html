@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>LabourTrack – Login</title><link rel=stylesheet href=css/style.css></head>
+<body class=auth><i class=blob></i><i class="blob b2"></i>
+<div class="card login"><h1>🏗️ LabourTrack</h1><p class=sub>Daily wage attendance &amp; payments, made simple.</p>
+<div class=tabs><button id=t0 class=on onclick=tab(0)>Login</button><button id=t1 onclick=tab(1)>Register</button></div>
+<input id=name placeholder="Full name" style=display:none><input id=email type=email placeholder=Email><input id=pw type=password placeholder=Password>
+<button class=btn id=go style=width:100% onclick=submit()>Login</button>
+<p class=hint>Demo contractor: ramesh@demo.in / Demo@123<br>Admin: admin@labour.in / Admin@123</p></div>
+<script src=js/app.js></script><script>
+let reg=0;if(localStorage.t)location='dashboard.html';
+function tab(r){reg=r;$('#name').style.display=r?'block':'none';$('#t0').className=r?'':'on';$('#t1').className=r?'on':'';$('#go').textContent=r?'Create Account':'Login'}
+function submit(){run(async()=>{const d=await api(reg?'register':'login','POST',{name:$('#name').value,email:$('#email').value,password:$('#pw').value});
+localStorage.t=d.token;localStorage.r=d.role;localStorage.n=d.name;location='dashboard.html'})}
+document.addEventListener('keydown',e=>e.key==='Enter'&&submit())
+</script></body></html>

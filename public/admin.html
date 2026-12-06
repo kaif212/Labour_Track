@@ -1,0 +1,10 @@
+<!DOCTYPE html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><link rel=stylesheet href=css/style.css><title>LabourTrack</title></head><body><div id=nav></div><main>
+<h1>Admin Panel</h1><div class=grid id=stats></div>
+<div class=card><h3>Contractors</h3><div class=tw><table><thead><tr><th>Name</th><th>Email</th><th>Sites</th><th>Workers</th></tr></thead><tbody id=rows></tbody></table></div></div>
+</main><script src=js/app.js></script><script>
+shell('admin');if(localStorage.r!=='admin')location='dashboard.html';
+async function load(){const[s,u]=await Promise.all([api('admin/stats'),api('admin/users')]);
+$('#stats').innerHTML=[['👤','Contractors',s.contractors],['👷','Workers',s.workers],['📍','Sites',s.sites],['🗓️','Attendance Records',s.attendance],['💰','Total Paid',s.paid,1]].map(([i,l,v,m],k)=>`<div class=stat style="animation-delay:${k*.1}s"><span>${i}</span><b data-v=${v} data-m=${m||0}>0</b><small>${l}</small></div>`).join('');count();
+$('#rows').innerHTML=u.map(x=>`<tr><td>${esc(x.name)}</td><td>${esc(x.email)}</td><td>${x.sites}</td><td>${x.workers}</td></tr>`).join('')}
+run(load)
+</script></body></html>

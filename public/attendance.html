@@ -1,0 +1,13 @@
+<!DOCTYPE html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><link rel=stylesheet href=css/style.css><title>LabourTrack</title></head><body><div id=nav></div><main>
+<h1>Daily Attendance</h1>
+<div class=card><div class=row><input type=date id=d><div id=sum class=sub style="align-self:center"></div></div><div class=tw><table><thead><tr><th>Worker</th><th>Role</th><th>Mark</th></tr></thead><tbody id=rows></tbody></table></div></div>
+</main><script src=js/app.js></script><script>
+shell('attendance');$('#d').value=today();$('#d').onchange=()=>run(load);let W=[],A=[];
+const ST=[['present','✅ Present'],['absent','❌ Absent'],['half-day','🌗 Half-day']];
+async function load(){[W,A]=await Promise.all([api('workers'),api('attendance?date='+$('#d').value)]);draw()}
+function draw(){$('#rows').innerHTML=W.map(w=>{const c=(A.find(a=>a.workerId===w.id)||{}).status;
+return`<tr><td>${esc(w.name)}</td><td>${esc(w.role)}</td><td>${ST.map(([s,t])=>`<button class="st ${s} ${c===s?'on':''}" onclick="mark(${w.id},'${s}')">${t}</button>`).join('')}</td></tr>`}).join('')||'<tr><td>Add workers first</td></tr>';
+$('#sum').textContent=`Present ${A.filter(a=>a.status==='present').length} · Half ${A.filter(a=>a.status==='half-day').length} · Absent ${A.filter(a=>a.status==='absent').length}`}
+function mark(id,status){run(async()=>{const r=await api('attendance','POST',{workerId:id,date:$('#d').value,status});A=A.filter(a=>a.workerId!==id).concat(r);draw()})}
+run(load)
+</script></body></html>

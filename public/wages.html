@@ -1,0 +1,11 @@
+<!DOCTYPE html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><link rel=stylesheet href=css/style.css><title>LabourTrack</title></head><body><div id=nav></div><main>
+<h1>Wage Calculation</h1>
+<div class=card><div class=row><input type=date id=f><input type=date id=t><button class=btn onclick="run(load)">Calculate</button><button class=btn onclick="print()">🖨️ Print</button></div><p class=sub>Present = 1 day, Half-day = 0.5 day. Leave dates empty for all-time totals.</p></div>
+<div class=grid id=tot></div><div class=card><div class=tw><table><thead><tr><th>Worker</th><th>Rate</th><th>Days</th><th>Earned</th><th>Paid</th><th>Pending</th></tr></thead><tbody id=rows></tbody></table></div></div>
+</main><script src=js/app.js></script><script>
+shell('wages');
+async function load(){const w=await api(`wages?from=${$('#f').value}&to=${$('#t').value}`),sum=k=>w.reduce((t,x)=>t+x[k],0);
+$('#tot').innerHTML=[['Total Earned',sum('earned')],['Total Paid',sum('paid')],['Pending',sum('due')]].map(([l,v],i)=>`<div class=stat style="animation-delay:${i*.1}s"><b data-v=${v} data-m=1>0</b><small>${l}</small></div>`).join('');count();
+$('#rows').innerHTML=w.map(x=>`<tr><td>${esc(x.name)}</td><td>${inr(x.wage)}</td><td>${x.days}</td><td>${inr(x.earned)}</td><td>${inr(x.paid)}</td><td class="${x.due>0?'due':'okc'}">${inr(x.due)}</td></tr>`).join('')}
+if($('#f')){document.querySelector('#f').value=new Date(Date.now()-6*864e5).toISOString().slice(0,10);$('#t').value=today()}run(load)
+</script></body></html>
